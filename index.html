@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>#КиберПраво | Проект Егора Башмакова</title>
+    <style>
+        :root {
+            --primary: #003366; 
+            --accent: #ff3333;  
+            --bg: #f8fafc;
+            --text: #1e293b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+        /* НАВИГАЦИЯ И ШАПКА */
+        header { background: var(--primary); padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); position: sticky; top: 0; z-index: 1000; }
+        .logo { font-size: 24px; font-weight: 900; color: #ffffff; display: flex; align-items: center; gap: 10px; }
+        nav { display: flex; flex-wrap: wrap; gap: 5px; }
+        nav button { background: none; border: none; padding: 10px 15px; font-size: 15px; font-weight: bold; cursor: pointer; border-radius: 8px; transition: 0.3s; color: #e2e8f0; }
+        nav button:hover { background: rgba(255, 255, 255, 0.1); color: #ffffff; }
+        nav button.active { background: var(--accent); color: white; }
+
+        /* ОСНОВНОЙ КОНТЕЙНЕР */
+        .container { max-width: 1100px; margin: 40px auto; padding: 30px; background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); display: none; }
+        .container.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1, h2 { color: var(--primary); margin-bottom: 20px; }
+        .lead-text { font-size: 22px; margin-bottom: 20px; line-height: 1.8; }
+
+        /* ИНФО БАЗА (ВИДЕО) */
+        .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
+        .video-card { background: #f8fafc; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0; }
+        .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; }
+        .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        .video-info { padding: 15px; font-weight: bold; color: var(--primary); }
+        .mvd-alert { background: #eef2ff; border-left: 5px solid var(--primary); padding: 20px; border-radius: 8px; margin-bottom: 30px; font-weight: bold; font-size: 18px;}
+
+        /* ВИДЫ МОШЕННИЧЕСТВА */
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+        .fraud-card { background: #fff; padding: 25px; border-radius: 12px; border: 1px solid #e2e8f0; border-top: 5px solid var(--accent); box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .fraud-card h3 { color: var(--primary); font-size: 20px; margin-bottom: 15px; }
+        .fraud-section { margin-bottom: 10px; }
+        .fraud-section strong { display: block; color: #475569; margin-bottom: 3px; }
+
+        /* ТРЕНАЖЕР */
+        .quiz-menu { display: flex; flex-direction: column; gap: 15px; }
+        .quiz-cat-btn { padding: 15px 20px; font-size: 18px; background: var(--bg); border: 2px solid var(--primary); border-radius: 10px; cursor: pointer; text-align: left; font-weight: bold; transition: 0.2s; color: var(--primary); }
+        .quiz-cat-btn:hover { background: var(--primary); color: white; }
+        
+        #quiz-area { background: #f8fafc; padding: 30px; border-radius: 12px; border: 2px solid var(--primary); margin-top: 20px; display: none; }
+        #q-text { font-size: 18px; font-weight: bold; margin-bottom: 20px; }
+        .opt-btn { display: block; width: 100%; text-align: left; padding: 15px; margin: 10px 0; border: 1px solid #cbd5e1; border-radius: 8px; background: white; cursor: pointer; font-size: 16px; transition: 0.2s; }
+        .opt-btn:hover:not(:disabled) { background: #e2e8f0; border-color: var(--primary); }
+        .opt-btn:disabled { cursor: default; }
+        
+        .feedback { margin-top: 20px; padding: 20px; border-radius: 8px; display: none; font-weight: bold; }
+        .fb-correct { background: #dcfce7; color: #166534; border-left: 5px solid #22c55e; }
+        .fb-wrong { background: #fee2e2; color: #991b1b; border-left: 5px solid var(--accent); }
+        
+        .next-btn { margin-top: 20px; padding: 12px 25px; background: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; display: none; }
+        .back-menu-btn { margin-top: 20px; padding: 12px 25px; background: #64748b; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
+
+        /* ФОРУМ */
+        .forum-input { width: 100%; height: 120px; padding: 15px; border-radius: 10px; border: 1px solid #cbd5e1; resize: vertical; margin-bottom: 15px; font-family: inherit; font-size: 16px; }
+        .send-btn { padding: 12px 30px; background: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; transition: 0.3s; }
+        .send-btn:hover { background: #002244; }
+        #comments-list { margin-top: 30px; display: flex; flex-direction: column; gap: 15px; }
+        .comment-item { background: #f8fafc; padding: 20px; border-radius: 10px; border-left: 4px solid var(--primary); }
+        .comment-date { font-size: 12px; color: #64748b; margin-bottom: 5px; }
+        .no-comments { color: #64748b; font-style: italic; }
+
+        /* ПОДВАЛ */
+        footer { background: #0f172a; color: #94a3b8; text-align: center; padding: 40px 20px; margin-top: 50px; }
+        footer p { margin-bottom: 10px; }
+        footer strong { color: white; }
+        footer a { color: #38bdf8; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <span style="color: var(--accent);">#</span>КиберПраво
+        </div>
+        <nav>
+            <button class="nav-btn active" onclick="openTab('home', this)">Главная</button>
+            <button class="nav-btn" onclick="openTab('info', this)">Инфо база</button>
+            <button class="nav-btn" onclick="openTab('fraud', this)">Виды мошенничества</button>
+            <button class="nav-btn" onclick="openTab('quiz', this)">Тренажер</button>
+            <button class="nav-btn" onclick="openTab('forum', this)">Форум</button>
+        </nav>
+    </header>
+
+    <div id="home" class="container active">
+        <h1>Что такое #КиберПраво?</h1>
+        <p class="lead-text">Это проект, созданный для защиты жителей Республики Беларусь от современных интернет-угроз. Сегодня киберпреступность составляет более трети всех преступлений в стране.</p>
+        <p class="lead-text">Мой сайт представлен в виде интерактивной платформы. Здесь вы можете проверить свою бдительность, изучить инструкции и узнать о новых уловках мошенников раньше, чем они позвонят вам.</p>
+        <p class="lead-text">Я верю, что цифровая грамотность — это такой же важный навык в 2026 году, как умение читать и писать. Будьте бдительны и берегите свои данные!</p>
+    </div>
+
+    <div id="info" class="container">
+        <h2>Информационная база</h2>
+        
+        <div class="mvd-alert">
+            Эти видеоролики от Министерства внутренних дел Республики Беларусь помогут лучше разобраться в вопросах кибербезопасности.
+        </div>
+
+        <div class="video-grid">
+            <div class="video-card">
+                <div class="video-wrapper"><iframe src="https://www.youtube.com/embed/CXafCULUar0" allowfullscreen></iframe></div>
+                <div class="video-info">А вы знаете, чем занимается ваш ребёнок в интернете?</div>
+            </div>
+            <div class="video-card">
+                <div class="video-wrapper"><iframe src="https://www.youtube.com/embed/t7_OjUckSbc?si=8sy_5y291MIMwHLp" allowfullscreen></iframe></div>
+                <div class="video-info">ВИШИНГ - Азбука цифровой безопасности</div>
+            </div>
+            <div class="video-card">
+                <div class="video-wrapper"><iframe src="https://www.youtube.com/embed/iXiuuF3I39c" allowfullscreen></iframe></div>
+                <div class="video-info">Твой IPHONE могут превратить в «КИРПИЧ» за минуту!</div>
+            </div>
+            <div class="video-card">
+                <div class="video-wrapper"><iframe src="https://www.youtube.com/embed/IgMGqZ2KBrU" allowfullscreen></iframe></div>
+                <div class="video-info">Остановите фейк! Защитите себя и других!</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="fraud" class="container">
+        <h2>Виды мошенничества</h2>
+        <div class="cards-grid">
+            <div class="fraud-card">
+                <h3>🎣 1. Фишинг (Phishing) — «Рыбалка»</h3>
+                <div class="fraud-section"><strong>Что это:</strong> Попытка выудить у тебя логин, пароль или данные карты через поддельные письма, СМС или сообщения в мессенджерах.</div>
+                <div class="fraud-section"><strong>Ситуация:</strong> Тебе приходит сообщение в Viber: «Белпочта: ваша посылка задержана, оплатите пошлину 2 рубля по ссылке». Ты переходишь, вводишь данные карты — и у тебя списывают все деньги.</div>
+                <div class="fraud-section"><strong>Как предотвратить:</strong> Никогда не переходи по ссылкам из СМС от незнакомых номеров. Проверяй официальный сайт компании вручную.</div>
+            </div>
+
+            <div class="fraud-card">
+                <h3>🎭 2. Фарминг (Pharming) — «Скрытая переадресация»</h3>
+                <div class="fraud-section"><strong>Что это:</strong> Более скрытый вид фишинга, когда вирус на твоем устройстве незаметно перенаправляет тебя с настоящего сайта на поддельный, даже если ты сам ввел правильный адрес.</div>
+                <div class="fraud-section"><strong>Ситуация:</strong> Ты вводишь kufar.by, но из-за вируса попадаешь на kufar-secure.cc. Визуально они идентичны, но на втором сайте твои данные уходят мошенникам.</div>
+                <div class="fraud-section"><strong>Как предотвратить:</strong> Пользуйся антивирусом и всегда обращай внимание на адресную строку: там должен быть значок «замочка» и правильный домен (.by).</div>
+            </div>
+
+            <div class="fraud-card">
+                <h3>🎁 3. Фейковые розыгрыши и «опросы за деньги»</h3>
+                <div class="fraud-section"><strong>Что это:</strong> Обещание легких денег или дорогих призов за простую активность.</div>
+                <div class="fraud-section"><strong>Ситуация:</strong> Реклама в Instagram: «Евроопт дарит 500 рублей за опрос!». В конце просят оплатить «комиссию за перевод» в 5 рублей. Ты платишь, но 500 рублей так и не приходят.</div>
+                <div class="fraud-section"><strong>Как предотвратить:</strong> Крупные бренды не просят деньги за выдачу приза. Если нужно что-то заплатить, чтобы «получить выигрыш» — это 100% скам.</div>
+            </div>
+
+            <div class="fraud-card">
+                <h3>📱 4. Скамовские приложения и «iCloud-ловушка»</h3>
+                <div class="fraud-section"><strong>Что это:</strong> Предложение скачать платный софт (например, Minecraft или взломанный Brawl Stars) через вход в чужой аккаунт.</div>
+                <div class="fraud-section"><strong>Ситуация:</strong> Тебе дают логин и пароль от iCloud, чтобы ты скачал игру бесплатно. Как только ты входишь в него в настройках телефона, мошенник меняет пароль и через функцию «Найти iPhone» блокирует твой девайс. Теперь он требует 200–500 рублей, иначе телефон навсегда останется «кирпичом».</div>
+                <div class="fraud-section"><strong>Как предотвратить:</strong> Никогда не вводи чужой Apple ID или Google-аккаунт в настройки своего телефона. Игры качай только из официальных магазинов (App Store / Play Market).</div>
+            </div>
+
+            <div class="fraud-card">
+                <h3>🛒 5. Спуфинг маркетплейсов (Подделка под Куфар / 21vek)</h3>
+                <div class="fraud-section"><strong>Что это:</strong> Создание точных копий страниц оплаты известных торговых площадок.</div>
+                <div class="fraud-section"><strong>Ситуация:</strong> Покупатель на Куфаре говорит: «Я оплатил через Куфар-Доставку, вот ссылка на получение денег». Ссылка ведет на сайт, который выглядит как Куфар, но на самом деле это подделка.</div>
+                <div class="fraud-section"><strong>Как предотвратить:</strong> Все сделки проводи только внутри официального приложения Куфар. Не переходи в сторонние мессенджеры.</div>
+            </div>
+
+            <div class="fraud-card">
+                <h3>📞 6. Вишинг (Голосовой фишинг) — звонки от «банков» и «МТС»</h3>
+                <div class="fraud-section"><strong>Что это:</strong> Мошенничество по телефону с использованием социальной инженерии.</div>
+                <div class="fraud-section"><strong>Ситуация:</strong> Звонят якобы из МТС: «Ваш договор истекает, назовите код из СМС, чтобы продлить». На самом деле код нужен им, чтобы войти в твой личный кабинет или банкинг.</div>
+                <div class="fraud-section"><strong>Как предотвратить:</strong> Настоящие сотрудники банков и операторов связи никогда не просят называть коды из СМС. Если просят код — клади трубку.</div>
+            </div>
+
+            <div class="fraud-card">
+                <h3>💳 7. Скимминг (Skimming)</h3>
+                <div class="fraud-section"><strong>Что это:</strong> Кража данных карты с помощью физического оборудования, установленного на банкомат.</div>
+                <div class="fraud-section"><strong>Ситуация:</strong> Мошенники ставят на картоприемник банкомата накладку, которая считывает магнитную полосу карты, и микрокамеру над клавиатурой для записи ПИН-кода.</div>
+                <div class="fraud-section"><strong>Как предотвратить:</strong> По возможности пользуйся бесконтактной оплатой (NFC) или осмотри банкомат перед использованием. Всегда прикрывай клавиатуру рукой, когда вводишь ПИН-код.</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="quiz" class="container">
+        <h2>Тренажер бдительности</h2>
+        
+        <div id="quiz-main-menu" class="quiz-menu">
+            <p style="margin-bottom: 10px; font-size: 18px;">Выберите тему для тестирования:</p>
+            <button class="quiz-cat-btn" onclick="startQuiz('types')">1. Виды мошенничества</button>
+            <button class="quiz-cat-btn" onclick="startQuiz('actions')">2. Что делать в данной ситуации?</button>
+            <button class="quiz-cat-btn" onclick="startQuiz('crime')">3. Киберпреступление или нет?</button>
+            <button class="quiz-cat-btn" onclick="startQuiz('privacy')">4. Личная информация под защитой</button>
+        </div>
+
+        <div id="quiz-area">
+            <h3 id="quiz-title" style="color: var(--primary); margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px;">Тема</h3>
+            <div id="q-text">Вопрос</div>
+            <div id="q-options"></div>
+            <div id="q-feedback" class="feedback"></div>
+            <button id="q-next" class="next-btn" onclick="nextQuestion()">Следующий вопрос</button>
+            <button id="q-back" class="back-menu-btn" style="display:none;" onclick="backToMenu()">Выбрать другую тему</button>
+        </div>
+    </div>
+
+    <div id="forum" class="container">
+        <h2>Форум / Стена предупреждений</h2>
+        <p style="margin-bottom: 20px;">Поделитесь своим опытом или задайте вопрос. Сохраняйте бдительность и помогайте другим!</p>
+        
+        <textarea id="forum-text" class="forum-input" placeholder="Напишите ваш комментарий или подозрительный номер телефона сюда..."></textarea>
+        <button class="send-btn" onclick="addComment()">Опубликовать</button>
+
+        <div id="comments-list">
+            </div>
+    </div>
+
+    <footer>
+        <p><strong>#КиберПраво</strong> — Защита от интернет-угроз</p>
+        <p>Автор проекта: <strong>Башмаков Егор</strong>, 11 класс</p>
+        <p>ГУО «Бычихинская средняя школа им. И.Н. Антонова»</p>
+        <p>Связь со мной: <a href="mailto:egorbasmakov46@gmail.com">egorbasmakov46@gmail.com</a></p>
+    </footer>
+
+    <script>
+        // НАВИГАЦИЯ МЕЖДУ ВКЛАДКАМИ
+        function openTab(tabId, btn) {
+            document.querySelectorAll('.container').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        // БАЗА ДАННЫХ ВОПРОСОВ
+        const quizData = {
+            types: [
+                { q: "Ситуация: Тебе в Viber приходит сообщение от «Белпочты» с текстом: «Ваша посылка №43125 ожидает доставки. Оплатите пошлину 1.50 BYN для получения: [ссылка]».", o: ["Оплатить, ведь сумма маленькая, а посылку терять не хочется.", "Проверить трек-номер на официальном сайте belpost.by. Если ссылки нет в личном кабинете — это обман.", "Перейти по ссылке, чтобы просто посмотреть, что это за сайт."], a: 1, e: "Мошенники используют маленькие суммы, чтобы притупить бдительность. Введешь данные — спишут все деньги." },
+                { q: "Ситуация: Ты ввел в браузере kufar.by, но заметил предупреждение «Подключение не защищено». Сайт выглядит как настоящий.", o: ["Ввести логин и пароль, это просто глюк интернета.", "Немедленно закрыть страницу. Скорее всего, вирус перенаправил тебя на копию сайта.", "Обновить страницу 5 раз, пока предупреждение не исчезнет."], a: 1, e: "Фарминг подменяет IP-адреса. Ты в ловушке на сервере мошенника." },
+                { q: "Ситуация: В группе VK предлагают: «Дам зайти в свой Apple ID с купленным Minecraft и GTA, качайте бесплатно!».", o: ["Зайти в настройки iPhone, ввести данные и быстро скачать игры.", "Категорически отказаться. Вход в чужой iCloud в настройках позволит мошеннику удаленно заблокировать твой телефон.", "Зайти, скачать и сразу выйти."], a: 1, e: "Владелец включит режим «Пропажа», и твой iPhone превратится в «кирпич»." },
+                { q: "Ситуация: Звонок: «Здравствуйте, это техподдержка МТС. Вам придет код в СМС, продиктуйте его нам для подтверждения связи».", o: ["Продиктовать код, это же МТС.", "Повесить трубку и перезвонить в поддержку по номеру 0890.", "Сбросить вызов. Операторы связи никогда не запрашивают коды из СМС."], a: 2, e: "Код из СМС — ключ к твоему личному кабинету." },
+                { q: "Ситуация: Покупатель на Куфаре пишет: «Я всё оплатил! Вот ссылка на Куфар.Доставку, введите там номер карты». Ссылка: kufar-pay-receive.be.", o: ["Перейти и ввести карту.", "Не переходить. Настоящий Куфар работает в домене .by, оплаты внутри приложения.", "Ввести данные пустой карты."], a: 1, e: "Кнопка «Получить деньги» на таких сайтах клонах работает на «Списание»." },
+                { q: "Ситуация: Ты подошел к банкомату и видишь, что картоприемник шатается, а над клавиатурой приклеена странная планка.", o: ["Быстро снять деньги и уйти.", "Попробовать оторвать накладку самостоятельно.", "Найти другой банкомат и сообщить по телефону банка о подозрительном устройстве."], a: 2, e: "Это скимминг. Накладки воруют магнитную полосу и ПИН-код." }
+            ],
+            actions: [
+                { q: "Пришло SMS: «Ваш аккаунт взломан, введите код из этого сообщения для защиты».", o: ["Ввести код как можно скорее.", "Переслать SMS в службу поддержки.", "Удалить SMS и ничего не вводить."], a: 2 },
+                { q: "Друг прислал ссылку на голосование в конкурсе. Ваши действия?", o: ["Перейти и проголосовать.", "Связаться с другом другим способом и уточнить, присылал ли он ссылку.", "Перейти, но не указывать номер телефона."], a: 1 },
+                { q: "Покупатель на Куфаре просит ваш CVV-код (3 цифры сзади) для перевода денег.", o: ["Сказать код, без него деньги не придут.", "Сказать код, если у вас на карте 0 рублей.", "Прекратить общение, это мошенник."], a: 2 },
+                { q: "Вы в общественном Wi-Fi и вам нужно зайти в соцсеть. Как лучше поступить?", o: ["Заходить как обычно.", "Переключиться на мобильный интернет.", "Зайти и сразу выйти."], a: 1 },
+                { q: "«Сотрудник банка» по телефону просит вас перевести деньги на «безопасный счет».", o: ["Перевести небольшую сумму для проверки.", "Сбросить звонок.", "Попросить его назвать ваше ФИО."], a: 1 },
+                { q: "На экране ПК появилось сообщение о штрафе от «МВД» с требованием оплаты на телефон.", o: ["Оплатить, чтобы не пришли домой.", "Перезагрузить ПК в безопасном режиме и удалить вирус.", "Выключить интернет на неделю."], a: 1 },
+                { q: "Вы случайно ввели пароль от соцсети на подозрительном сайте. Что делать?", o: ["Ничего, если аккаунт еще работает.", "Немедленно сменить пароль и завершить все сеансы в настройках.", "Удалить аккаунт."], a: 1 },
+                { q: "Незнакомец предлагает скачать файл с ответами на экзамен в формате \".exe\".", o: ["Скачать и запустить от имени администратора.", "Скачать и проверить антивирусом.", "Не скачивать и заблокировать отправителя."], a: 2 },
+                { q: "В вашем аккаунте появились сообщения, которые вы не писали. Что делать?", o: ["Сменить пароль и проверить устройство на вирусы.", "Написать всем друзьям, что это шутка.", "Просто удалить эти сообщения."], a: 0 },
+                { q: "Вам предлагают работу «курьера» по перевозке наличных денег между городами.", o: ["Согласиться, это хороший способ заработать летом.", "Отказаться и сообщить взрослым/в милицию (схема мошенничества).", "Попросить аванс."], a: 1 }
+            ],
+            crime: [
+                { q: "Ситуация: Покупка игровой валюты с чужой карты найденной на улице.", o: ["Не преступление, это же находка.", "Не преступление, так как сумма слишком маленькая.", "Киберпреступление."], a: 2 },
+                { q: "Ситуация: Вход в аккаунт друга на школьном ПК, который он забыл закрыть, чтобы просто посмотреть его список друзей.", o: ["Не преступление, я же ничего не удалял.", "Киберпреступление.", "Не преступление, если я не писал сообщений."], a: 1 },
+                { q: "Ситуация: Оформление банковской карты на своё имя за деньги для передачи её другому человеку.", o: ["Законная подработка.", "Просто нарушение правил банка.", "Киберпреступление (дропперство)."], a: 2 },
+                { q: "Ситуация: Изменение пароля на почте родственника «в шутку», чтобы он не смог войти.", o: ["Семейная шалость.", "Киберпреступление.", "Не преступление, если потом вернуть пароль."], a: 1 },
+                { q: "Ситуация: Создание Telegram-бота, который автоматически собирает открытые новости из интернета.", o: ["Не преступление.", "Киберпреступление, это сбор данных.", "Преступление, если бот работает без лицензии."], a: 0 },
+                { q: "Ситуация: Установка программы-шпиона на компьютер соседа для записи его нажатий клавиш.", o: ["Не преступление, если я не крал пароли.", "Киберпреступление.", "Это преступление только если я заработал на этом."], a: 1 },
+                { q: "Ситуация: Использование чужого открытого Wi-Fi без пароля для чтения новостей.", o: ["Не преступление.", "Киберпреступление (взлом сети).", "Не преступление, если владелец не против."], a: 0 },
+                { q: "Ситуация: Намеренная атака на сайт школы, чтобы вывести его из строя во время экзамена.", o: ["Обычное хулиганство.", "Киберпреступление.", "Не преступление, если данные не были украдены."], a: 1 },
+                { q: "Ситуация: Сборка игрового компьютера из комплектующих, купленных с рук.", o: ["Не преступление.", "Киберпреступление, так как нет чеков.", "Преступление, если компьютер мощный."], a: 0 },
+                { q: "Ситуация: Скриншот переписки с оскорблениями для передачи её в администрацию соцсети или учителю.", o: ["Нарушение тайны переписки.", "Не преступление (самозащита).", "Преступление, если на скриншоте есть фото."], a: 1 }
+            ],
+            privacy: [
+                { q: "Что безопаснее всего сделать с фото своего паспорта?", o: ["Хранить в «Избранном» в Telegram.", "Отправить другу в личку, чтобы не потерять.", "Не хранить в облаке и не пересылать без шифрования."], a: 2 },
+                { q: "Какой из паролей является самым надежным?", o: ["12345678qwerty", "Vasya228", "K#p9v$L2tZq"], a: 2 },
+                { q: "Почему опасно выкладывать фото авиабилета с QR-кодом?", o: ["Могут узнать дату твоего возвращения.", "Фото могут украсть для рекламы.", "Мошенники могут получить доступ к твоим паспортным данным."], a: 2 },
+                { q: "Какая главная функция двухфакторной аутентификации?", o: ["Защита при краже основного пароля.", "Ускорение входа в аккаунт.", "Скрытие номера телефона от других."], a: 0 },
+                { q: "Где лучше всего указывать свой точный домашний адрес?", o: ["В статусе профиля в соцсетях.", "В комментариях под фото.", "Только в проверенных формах доставки при заказе."], a: 2 },
+                { q: "Что означает значок замочка и 'https' в строке браузера?", o: ["Сайт защищен от вирусов.", "Данные передаются в зашифрованном виде.", "На сайте нет рекламы."], a: 1 },
+                { q: "Как поступить, если приложение фонарик просит доступ к твоим контактам и СМС?", o: ["Разрешить, иначе не будет светить.", "Запретить и удалить приложение.", "Разрешить на один раз."], a: 1 },
+                { q: "Самый безопасный способ хранения паролей — это:", o: ["Тетрадка под клавиатурой.", "Менеджер паролей (Password Manager).", "Заметки в телефоне."], a: 1 },
+                { q: "Можно ли верить «галочке» верификации у аккаунта в соцсети?", o: ["Да, это 100% гарантия безопасности.", "Не всегда, галочку можно купить или взломать такой аккаунт.", "Нет, это просто украшение профиля."], a: 1 },
+                { q: "Что делать, если ты потерял телефон, на котором были привязаны карты?", o: ["Ждать, пока кто-нибудь найдет и вернет.", "Немедленно заблокировать карту через банк или другой телефон.", "Просто сменить пароль от почты."], a: 1 }
+            ]
+        };
+
+        let currentCategory = '';
+        let currentQuestionIndex = 0;
+        let score = 0; // Добавили переменную для счета
+
+        function startQuiz(category) {
+            currentCategory = category;
+            currentQuestionIndex = 0;
+            score = 0; // Сбрасываем счет при новом запуске
+            
+            const titles = {
+                types: "1. Виды мошенничества",
+                actions: "2. Что делать в данной ситуации?",
+                crime: "3. Киберпреступление или нет?",
+                privacy: "4. Личная информация под защитой"
+            };
+            
+            document.getElementById('quiz-title').innerText = titles[category];
+            document.getElementById('quiz-main-menu').style.display = 'none';
+            document.getElementById('quiz-area').style.display = 'block';
+            document.getElementById('q-back').style.display = 'none';
+            
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const data = quizData[currentCategory][currentQuestionIndex];
+            document.getElementById('q-text').innerText = `${currentQuestionIndex + 1}. ${data.q}`;
+            
+            const optionsBox = document.getElementById('q-options');
+            optionsBox.innerHTML = '';
+            
+            data.o.forEach((optText, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'opt-btn';
+                btn.innerText = optText;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsBox.appendChild(btn);
+            });
+
+            document.getElementById('q-feedback').style.display = 'none';
+            document.getElementById('q-next').style.display = 'none';
+        }
+
+        function checkAnswer(selectedIndex, clickedBtn) {
+            const data = quizData[currentCategory][currentQuestionIndex];
+            const feedbackBox = document.getElementById('q-feedback');
+            
+            const allBtns = document.querySelectorAll('.opt-btn');
+            allBtns.forEach(b => b.disabled = true);
+
+            feedbackBox.style.display = 'block';
+            
+            if (selectedIndex === data.a) {
+                score++; // Увеличиваем счет за правильный ответ
+                feedbackBox.className = 'feedback fb-correct';
+                let exp = data.e ? `<br><br><em>${data.e}</em>` : '';
+                feedbackBox.innerHTML = `✅ <b>Верно!</b>${exp}`;
+                clickedBtn.style.background = '#dcfce7';
+                clickedBtn.style.borderColor = '#22c55e';
+            } else {
+                feedbackBox.className = 'feedback fb-wrong';
+                let exp = data.e ? `<br><br><em>${data.e}</em>` : '';
+                feedbackBox.innerHTML = `❌ <b>Неверно!</b>${exp}`;
+                clickedBtn.style.background = '#fee2e2';
+                clickedBtn.style.borderColor = '#ef4444';
+                allBtns[data.a].style.background = '#dcfce7';
+                allBtns[data.a].style.borderColor = '#22c55e';
+            }
+            
+            document.getElementById('q-next').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData[currentCategory].length) {
+                renderQuestion();
+            } else {
+                showFinalResult(); // Вызываем новую функцию показа результатов
+            }
+        }
+
+        function showFinalResult() {
+            const total = quizData[currentCategory].length;
+            const percent = Math.round((score / total) * 100);
+            let message = "";
+            let color = "";
+
+            // Настройка сообщений в зависимости от процента
+            if (percent === 100) { message = "🏆 Идеально! Вы настоящий кибер-эксперт."; color = "#166534"; }
+            else if (percent >= 70) { message = "⚡ Хороший результат! Вы неплохо разбираетесь в безопасности."; color = "#1e40af"; }
+            else { message = "📚 Стоит еще раз изучить материалы базы знаний."; color = "#991b1b"; }
+
+            // Отрисовка результатов
+            document.getElementById('q-text').innerHTML = `
+                <div style="text-align: center; padding: 20px;">
+                    <h2 style="color: ${color}; font-size: 32px; margin-bottom: 10px;">Ваш результат: ${score} из ${total}</h2>
+                    <p style="font-size: 20px; color: #475569;">Правильных ответов: ${percent}%</p>
+                    <p style="margin-top: 20px; font-weight: bold; font-size: 18px;">${message}</p>
+                </div>
+            `;
+            document.getElementById('q-options').innerHTML = '';
+            document.getElementById('q-feedback').style.display = 'none';
+            document.getElementById('q-next').style.display = 'none';
+            document.getElementById('q-back').style.display = 'block';
+            document.getElementById('q-back').innerText = "Вернуться к темам";
+        }
+
+        function backToMenu() {
+            document.getElementById('quiz-area').style.display = 'none';
+            document.getElementById('quiz-main-menu').style.display = 'flex';
+        }
+
+        // ЛОГИКА ФОРУМА
+        function loadComments() {
+            const list = document.getElementById('comments-list');
+            list.innerHTML = '';
+            
+            let comments = JSON.parse(localStorage.getItem('cyberPravoComments')) || [];
+            
+            if (comments.length === 0) {
+                list.innerHTML = '<p class="no-comments">Комментариев пока нет. Будьте первым!</p>';
+                return;
+            }
+            
+            comments.forEach(c => {
+                const div = document.createElement('div');
+                div.className = 'comment-item';
+                div.innerHTML = `<div class="comment-date">${c.date}</div><div>${c.text}</div>`;
+                list.appendChild(div);
+            });
+        }
+
+        function addComment() {
+            const input = document.getElementById('forum-text');
+            const text = input.value.trim();
+            if (!text) return;
+
+            let comments = JSON.parse(localStorage.getItem('cyberPravoComments')) || [];
+            
+            comments.unshift({ text: text, date: new Date().toLocaleString() }); 
+            localStorage.setItem('cyberPravoComments', JSON.stringify(comments));
+            
+            input.value = '';
+            loadComments();
+        }
+
+        loadComments();
+
+    </script>
+</body>
+</html>
